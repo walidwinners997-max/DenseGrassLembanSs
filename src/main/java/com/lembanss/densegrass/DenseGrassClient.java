@@ -1,6 +1,7 @@
 package com.lembanss.densegrass;
 
 import com.lembanss.densegrass.config.DenseGrassConfig;
+import com.lembanss.densegrass.config.DenseGrassConfig.GrassStyle;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -104,21 +105,29 @@ public class DenseGrassClient implements ClientModInitializer {
         float gBase = MathHelper.clamp((((baseColor >> 8) & 0xFF) / 255.0f) * shade, 0.28f, 0.78f);
         float bBase = MathHelper.clamp(((baseColor & 0xFF) / 255.0f) * shade, 0.08f, 0.42f);
 
+        GrassStyle style = DenseGrassConfig.INSTANCE.grassStyle;
         int blades = DenseGrassConfig.INSTANCE.grassDensity;
+        if (style == GrassStyle.WILD_MEADOW || style == GrassStyle.RIBBON_FUR) {
+            blades = Math.max(1, (int)(blades * 0.65f));
+        }
         if (distSq > 2304) {
             blades = Math.max(2, blades / 4);
         } else if (distSq > 576) {
-            blades = Math.max(4, blades / 2);
+            blades = Math.max(3, blades / 2);
         }
 
-        float width = 0.055f * DenseGrassConfig.INSTANCE.grassThickness;
+        float baseWidth = (style == GrassStyle.RIBBON_FUR ? 0.085f : 0.055f) * DenseGrassConfig.INSTANCE.grassThickness;
+        float heightScale = DenseGrassConfig.INSTANCE.grassHeight;
+
+        float rBot = rBase * 0.65f, gBot = gBase * 0.70f, bBot = bBase * 0.65f;
+        float rTop = Math.min(1f, rBase * 1.08f), gTop = Math.min(1f, gBase * 1.12f), bTop = Math.min(1f, bBase * 1.06f);
 
         for (int i = 0; i < blades; i++) {
             float bx = pos.getX() + rand.nextFloat();
             float by = pos.getY() + 1.0f;
             float bz = pos.getZ() + rand.nextFloat();
 
-            float height = (0.55f + rand.nextFloat() * 0.45f) * DenseGrassConfig.INSTANCE.grassHeight;
+            float height = (0.55f + rand.nextFloat() * 0.45f) * heightScale;
             float angle = rand.nextFloat() * (float) Math.PI * 2.0f;
 
             float swayX = 0.0f;
@@ -143,12 +152,36 @@ public class DenseGrassClient implements ClientModInitializer {
                 }
             }
 
-            float dx = MathHelper.cos(angle) * width;
-            float dz = MathHelper.sin(angle) * width;
+            float dx = MathHelper.cos(angle) * baseWidth;
+            float dz = MathHelper.sin(angle) * baseWidth;
 
-            buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBase * 0.72f, gBase * 0.76f, bBase * 0.72f, 1.0f);
-            buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBase * 0.72f, gBase * 0.76f, bBase * 0.72f, 1.0f);
-            buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(Math.min(1f, rBase * 1.05f), Math.min(1f, gBase * 1.08f), Math.min(1f, bBase * 1.04f), 1.0f);
+            if (style == GrassStyle.RIBBON_FUR) {
+                float curlX = -dz * 1.8f + swayX;
+                float curlZ = dx * 1.8f + swayZ;
+                float tipDx = dx * 0.45f;
+                float tipDz = dz * 0.45f;
+
+                buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
+                buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
+                buffer.vertex(matrix, bx + curlX + tipDx, by + height, bz + curlZ + tipDz).color(rTop, gTop, bTop, 1.0f);
+
+                buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
+                buffer.vertex(matrix, bx + curlX + tipDx, by + height, bz + curlZ + tipDz).color(rTop, gTop, bTop, 1.0f);
+                buffer.vertex(matrix, bx + curlX - tipDx, by + height, bz + curlZ - tipDz).color(rTop, gTop, bTop, 1.0f);
+            } else if (style == GrassStyle.WILD_MEADOW) {
+                float lean = 0.14f;
+                buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
+                buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
+                buffer.vertex(matrix, bx - dz * 2.2f + swayX - lean, by + height, bz + dx * 2.2f + swayZ).color(rTop, gTop, bTop, 1.0f);
+
+                buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
+                buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
+                buffer.vertex(matrix, bx + dz * 2.2f + swayX + lean, by + height * 0.88f, bz - dx * 2.2f + swayZ).color(rTop, gTop, bTop, 1.0f);
+            } else {
+                buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
+                buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
+                buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(rTop, gTop, bTop, 1.0f);
+            }
         }
     }
 }
