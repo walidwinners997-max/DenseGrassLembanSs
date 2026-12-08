@@ -63,7 +63,8 @@ public class DenseGrassClient implements ClientModInitializer {
                     if (distSq > renderRadius * renderRadius) continue;
                     boolean animateWind = distSq <= windRadiusSq;
 
-                    for (int y = -8; y <= 8; y++) {
+                    for (int y = -32; y <= 32; y++) {
+
                         pos.set(center.getX() + x, center.getY() + y, center.getZ() + z);
                         BlockState state = world.getBlockState(pos);
                         if (isGrassyGround(state)) {
