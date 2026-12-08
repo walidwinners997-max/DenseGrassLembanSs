@@ -13,12 +13,12 @@ public class DenseGrassConfig {
     public static DenseGrassConfig INSTANCE = new DenseGrassConfig();
 
     public boolean enabled = true;
-    public int grassDensity = 10;
+    public int grassDensity = 24;
     public float grassHeight = 1.35f;
+    public float grassThickness = 1.4f;
     public float windSpeed = 1.2f;
     public boolean entityPhysics = true;
-    public boolean useCustomColor = false;
-    public int customColorHex = 0x79C05A;
+    public boolean hideVanillaGrass = true;
 
     public static void load() {
         if (CONFIG_FILE.exists()) {
@@ -40,3 +40,4 @@ public class DenseGrassConfig {
         }
     }
 }
+
