@@ -57,7 +57,7 @@ public class DenseGrassClient implements ClientModInitializer {
 
             BlockPos.Mutable pos = new BlockPos.Mutable();
             for (int x = -renderRadius; x <= renderRadius; x++) {
-                for (int z = -renderRadius; z <= radius; z++) {
+                for (int z = -renderRadius; z <= renderRadius; z++) {
                     int distSq = x * x + z * z;
                     if (distSq > renderRadius * renderRadius) continue;
                     boolean animateWind = distSq <= windRadiusSq;
