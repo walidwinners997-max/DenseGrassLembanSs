@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "densegrasslembanss",
+  "version": "${version}",
+  "name": "Dense Grass for LembanSs",
+  "description": "Silky 3D procedural grass with rolling wind waves and entity physics.",
+  "authors": ["LemonSs"],
+  "contact": {
+    "homepage": "https://youtube.com"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.lembanss.densegrass.DenseGrassClient"
+    ],
+    "modmenu": [
+      "com.lembanss.densegrass.config.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": ">=1.20.1 <=1.21.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
