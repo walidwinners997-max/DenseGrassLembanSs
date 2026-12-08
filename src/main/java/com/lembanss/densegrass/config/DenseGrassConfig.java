@@ -16,6 +16,7 @@ public class DenseGrassConfig {
     public int grassDensity = 24;
     public float grassHeight = 1.35f;
     public float grassThickness = 1.4f;
+    public float grassBrightness = 0.82f;
     public float windSpeed = 1.2f;
     public boolean entityPhysics = true;
     public boolean hideVanillaGrass = true;
@@ -40,4 +41,3 @@ public class DenseGrassConfig {
         }
     }
 }
-
