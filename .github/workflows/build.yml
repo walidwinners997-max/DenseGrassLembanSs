@@ -25,6 +25,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Adapt API for 1.20.1
+        if: matrix.mc_version == '1.20.1'
+        run: |
+          FILE="src/main/java/com/lembanss/densegrass/DenseGrassClient.java"
+          sed -i 's/BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);/BufferBuilder buffer = tessellator.getBuffer();\n            buffer.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);/' $FILE
+          sed -i 's/float tickDelta = context.tickCounter().getTickDelta(true);/float tickDelta = context.tickDelta();/' $FILE
+          sed -i 's/BuiltBuffer built = buffer.endNullable();/tessellator.draw();/' $FILE
+          sed -i '/if (built != null) {/,/}/d' $FILE
+          sed -i 's/\.color(\([^)]*\));/.color(\1).next();/g' $FILE
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -50,3 +60,4 @@ jobs:
         with:
           name: Dense-Grass-LembanSs-MC-${{ matrix.mc_version }}
           path: build/libs/*-1.0.0.jar
+
