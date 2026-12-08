@@ -18,6 +18,9 @@
       "com.lembanss.densegrass.config.ModMenuIntegration"
     ]
   },
+  "mixins": [
+    "densegrasslembanss.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.15.0",
     "minecraft": ">=1.20.1 <=1.21.1",
@@ -25,3 +28,4 @@
     "fabric-api": "*"
   }
 }
+
