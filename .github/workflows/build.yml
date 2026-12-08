@@ -29,6 +29,9 @@ jobs:
         if: matrix.mc_version == '1.20.1'
         run: |
           FILE="src/main/java/com/lembanss/densegrass/DenseGrassClient.java"
+          MIXIN="src/main/java/com/lembanss/densegrass/mixin/HideVanillaGrassMixin.java"
+          sed -i 's/Blocks.SHORT_GRASS/Blocks.GRASS/g' $FILE
+          sed -i 's/Blocks.SHORT_GRASS/Blocks.GRASS/g' $MIXIN
           sed -i 's/BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);/BufferBuilder buffer = tessellator.getBuffer();\n            buffer.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);/' $FILE
           sed -i 's/float tickDelta = context.tickCounter().getTickDelta(true);/float tickDelta = context.tickDelta();/' $FILE
           sed -i 's/BuiltBuffer built = buffer.endNullable();/tessellator.draw();/' $FILE
@@ -60,4 +63,3 @@ jobs:
         with:
           name: Dense-Grass-LembanSs-MC-${{ matrix.mc_version }}
           path: build/libs/*.jar
-
