@@ -1,4 +1,4 @@
- package com.lembanss.densegrass;
+package com.lembanss.densegrass;
 
 import com.lembanss.densegrass.config.DenseGrassConfig;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -46,23 +46,29 @@ public class DenseGrassClient implements ClientModInitializer {
             BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
 
             BlockPos center = cameraEntity.getBlockPos();
-            int radius = 22;
+            int renderRadius = MathHelper.clamp(DenseGrassConfig.INSTANCE.renderChunks, 1, 32) * 16;
+            int windRadius = MathHelper.clamp(DenseGrassConfig.INSTANCE.windChunks, 0, 32) * 16;
+            int windRadiusSq = windRadius * windRadius;
+
             float tickDelta = context.tickCounter().getTickDelta(true);
-            float time = (world.getTime() + tickDelta) * 0.05f * DenseGrassConfig.INSTANCE.windSpeed;
+            float time = (world.getTime() + tickDelta) * 0.045f * DenseGrassConfig.INSTANCE.windSpeed;
             List<Entity> nearbyEntities = DenseGrassConfig.INSTANCE.entityPhysics ?
-                    world.getOtherEntities(null, cameraEntity.getBoundingBox().expand(radius)) : List.of();
+                    world.getOtherEntities(null, cameraEntity.getBoundingBox().expand(Math.min(renderRadius, 32))) : List.of();
 
             BlockPos.Mutable pos = new BlockPos.Mutable();
-            for (int x = -radius; x <= radius; x++) {
-                for (int z = -radius; z <= radius; z++) {
-                    if (x * x + z * z > radius * radius) continue;
-                    for (int y = -6; y <= 6; y++) {
+            for (int x = -renderRadius; x <= renderRadius; x++) {
+                for (int z = -renderRadius; z <= radius; z++) {
+                    int distSq = x * x + z * z;
+                    if (distSq > renderRadius * renderRadius) continue;
+                    boolean animateWind = distSq <= windRadiusSq;
+
+                    for (int y = -8; y <= 8; y++) {
                         pos.set(center.getX() + x, center.getY() + y, center.getZ() + z);
                         BlockState state = world.getBlockState(pos);
                         if (isGrassyGround(state)) {
                             BlockState above = world.getBlockState(pos.up());
                             if (above.isAir() || isVanillaGrassPlant(above)) {
-                                renderBlockGrass(matrices.peek().getPositionMatrix(), buffer, world, pos, time, nearbyEntities);
+                                renderBlockGrass(matrices.peek().getPositionMatrix(), buffer, world, pos, time, nearbyEntities, distSq, animateWind);
                             }
                         }
                     }
@@ -88,7 +94,7 @@ public class DenseGrassClient implements ClientModInitializer {
         return state.isOf(Blocks.SHORT_GRASS) || state.isOf(Blocks.TALL_GRASS) || state.isOf(Blocks.FERN) || state.isOf(Blocks.LARGE_FERN);
     }
 
-    private void renderBlockGrass(Matrix4f matrix, BufferBuilder buffer, World world, BlockPos pos, float time, List<Entity> entities) {
+    private void renderBlockGrass(Matrix4f matrix, BufferBuilder buffer, World world, BlockPos pos, float time, List<Entity> entities, int distSq, boolean animateWind) {
         long seed = MathHelper.hashCode(pos.getX(), pos.getY(), pos.getZ());
         Random rand = new Random(seed);
         int baseColor = world.getBiome(pos).value().getGrassColorAt(pos.getX(), pos.getZ());
@@ -99,6 +105,12 @@ public class DenseGrassClient implements ClientModInitializer {
         float bBase = MathHelper.clamp(((baseColor & 0xFF) / 255.0f) * shade, 0.08f, 0.42f);
 
         int blades = DenseGrassConfig.INSTANCE.grassDensity;
+        if (distSq > 2304) {
+            blades = Math.max(2, blades / 4);
+        } else if (distSq > 576) {
+            blades = Math.max(4, blades / 2);
+        }
+
         float width = 0.055f * DenseGrassConfig.INSTANCE.grassThickness;
 
         for (int i = 0; i < blades; i++) {
@@ -108,29 +120,64 @@ public class DenseGrassClient implements ClientModInitializer {
 
             float height = (0.55f + rand.nextFloat() * 0.45f) * DenseGrassConfig.INSTANCE.grassHeight;
             float angle = rand.nextFloat() * (float) Math.PI * 2.0f;
+            float bladePhase = rand.nextFloat() * 6.28f;
 
-            float wave = MathHelper.sin(time + bx * 0.35f + bz * 0.25f) * 0.28f;
-            float swayX = wave;
-            float swayZ = MathHelper.cos(time * 0.8f + bz * 0.3f) * 0.18f;
+            float swayX = 0.0f;
+            float swayZ = 0.0f;
 
-            for (Entity e : entities) {
-                double dx = bx - e.getX();
-                double dz = bz - e.getZ();
-                double dy = Math.abs(by - e.getY());
-                double distSq = dx * dx + dz * dz;
-                if (dy < 1.5 && distSq < 1.44 && distSq > 0.001) {
-                    float push = (1.2f - (float) Math.sqrt(distSq)) * 0.65f;
-                    swayX += (float) (dx / Math.sqrt(distSq)) * push;
-                    swayZ += (float) (dz / Math.sqrt(distSq)) * push;
+            if (animateWind) {
+                float mainGust = MathHelper.sin(time * 0.9f - bx * 0.16f - bz * 0.11f);
+                float secondaryWave = MathHelper.sin(time * 1.45f - bx * 0.28f + bz * 0.21f) * 0.5f;
+                float microFlutter = MathHelper.cos(time * 2.7f + bladePhase) * 0.18f;
+                float gustStrength = 0.5f + 0.5f * MathHelper.sin(time * 0.35f - bx * 0.06f);
+
+                float totalFlow = (mainGust + secondaryWave) * gustStrength + microFlutter;
+                swayX = 0.14f + totalFlow * 0.24f;
+                swayZ = 0.06f + (secondaryWave * 0.16f) + MathHelper.sin(time * 2.1f + bladePhase) * 0.05f;
+            }
+
+            if (distSq <= 1024) {
+                for (Entity e : entities) {
+                    double dx = bx - e.getX();
+                    double dz = bz - e.getZ();
+                    double dy = Math.abs(by - e.getY());
+                    double eDistSq = dx * dx + dz * dz;
+                    if (dy < 1.5 && eDistSq < 1.44 && eDistSq > 0.001) {
+                        float push = (1.2f - (float) Math.sqrt(eDistSq)) * 0.68f;
+                        swayX += (float) (dx / Math.sqrt(eDistSq)) * push;
+                        swayZ += (float) (dz / Math.sqrt(eDistSq)) * push;
+                    }
                 }
             }
 
             float dx = MathHelper.cos(angle) * width;
             float dz = MathHelper.sin(angle) * width;
 
-            buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBase * 0.72f, gBase * 0.76f, bBase * 0.72f, 1.0f);
-            buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBase * 0.72f, gBase * 0.76f, bBase * 0.72f, 1.0f);
-            buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(Math.min(1f, rBase * 1.05f), Math.min(1f, gBase * 1.08f), Math.min(1f, bBase * 1.04f), 1.0f);
+            float midX = bx + swayX * 0.38f;
+            float midY = by + height * 0.52f;
+            float midZ = bz + swayZ * 0.38f;
+
+            float rMid = rBase * 0.92f;
+            float gMid = gBase * 0.95f;
+            float bMid = bBase * 0.92f;
+
+            float rTip = Math.min(1f, rBase * 1.08f);
+            float gTip = Math.min(1f, gBase * 1.12f);
+            float bTip = Math.min(1f, bBase * 1.06f);
+
+            // Lower flexible stem segment
+            buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBase * 0.70f, gBase * 0.74f, bBase * 0.70f, 1.0f);
+            buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBase * 0.70f, gBase * 0.74f, bBase * 0.70f, 1.0f);
+            buffer.vertex(matrix, midX + dx * 0.45f, midY, midZ + dz * 0.45f).color(rMid, gMid, bMid, 1.0f);
+
+            buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBase * 0.70f, gBase * 0.74f, bBase * 0.70f, 1.0f);
+            buffer.vertex(matrix, midX + dx * 0.45f, midY, midZ + dz * 0.45f).color(rMid, gMid, bMid, 1.0f);
+            buffer.vertex(matrix, midX - dx * 0.45f, midY, midZ - dz * 0.45f).color(rMid, gMid, bMid, 1.0f);
+
+            // Upper curved tip segment
+            buffer.vertex(matrix, midX - dx * 0.45f, midY, midZ - dz * 0.45f).color(rMid, gMid, bMid, 1.0f);
+            buffer.vertex(matrix, midX + dx * 0.45f, midY, midZ + dz * 0.45f).color(rMid, gMid, bMid, 1.0f);
+            buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(rTip, gTip, bTip, 1.0f);
         }
     }
 }
