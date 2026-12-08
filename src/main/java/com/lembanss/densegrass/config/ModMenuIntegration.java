@@ -38,6 +38,11 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassThickness = val)
                     .build());
 
+            general.addEntry(entryBuilder.startFloatField(Text.literal("Grass Color Shade (0.5 Dark - 1.1 Light)"), DenseGrassConfig.INSTANCE.grassBrightness)
+                    .setDefaultValue(0.82f)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassBrightness = val)
+                    .build());
+
             general.addEntry(entryBuilder.startFloatField(Text.literal("Wind Wave Speed"), DenseGrassConfig.INSTANCE.windSpeed)
                     .setDefaultValue(1.2f)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.windSpeed = val)
@@ -58,4 +63,3 @@ public class ModMenuIntegration implements ModMenuApi {
         };
     }
 }
-
