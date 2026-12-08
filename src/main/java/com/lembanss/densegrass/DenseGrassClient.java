@@ -1,6 +1,7 @@
-package com.lembanss.densegrass;
+ package com.lembanss.densegrass;
 
 import com.lembanss.densegrass.config.DenseGrassConfig;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.Blocks;
@@ -30,16 +31,23 @@ public class DenseGrassClient implements ClientModInitializer {
 
             Vec3d camPos = context.camera().getPos();
             MatrixStack matrices = context.matrixStack();
+            if (matrices == null) return;
+
             matrices.push();
             matrices.translate(-camPos.x, -camPos.y, -camPos.z);
 
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableCull();
+            RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+
             Tessellator tessellator = Tessellator.getInstance();
-            BufferBuilder buffer = tessellator.getBuffer();
-            buffer.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
+            BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
 
             BlockPos center = cameraEntity.getBlockPos();
             int radius = 20;
-            float time = (world.getTime() + context.tickDelta()) * 0.05f * DenseGrassConfig.INSTANCE.windSpeed;
+            float tickDelta = context.tickCounter().getTickDelta(true);
+            float time = (world.getTime() + tickDelta) * 0.05f * DenseGrassConfig.INSTANCE.windSpeed;
             List<Entity> nearbyEntities = DenseGrassConfig.INSTANCE.entityPhysics ?
                     world.getOtherEntities(null, cameraEntity.getBoundingBox().expand(radius)) : List.of();
 
@@ -56,7 +64,13 @@ public class DenseGrassClient implements ClientModInitializer {
                 }
             }
 
-            tessellator.draw();
+            BuiltBuffer built = buffer.endNullable();
+            if (built != null) {
+                BufferRenderer.drawWithGlobalProgram(built);
+            }
+
+            RenderSystem.enableCull();
+            RenderSystem.disableBlend();
             matrices.pop();
         });
     }
@@ -100,9 +114,9 @@ public class DenseGrassClient implements ClientModInitializer {
             float dx = MathHelper.cos(angle) * width;
             float dz = MathHelper.sin(angle) * width;
 
-            buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBase * 0.85f, gBase * 0.85f, bBase * 0.85f, 1.0f).next();
-            buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBase * 0.85f, gBase * 0.85f, bBase * 0.85f, 1.0f).next();
-            buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(Math.min(1f, rBase * 1.18f), Math.min(1f, gBase * 1.18f), Math.min(1f, bBase * 1.18f), 1.0f).next();
+            buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBase * 0.85f, gBase * 0.85f, bBase * 0.85f, 1.0f);
+            buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBase * 0.85f, gBase * 0.85f, bBase * 0.85f, 1.0f);
+            buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(Math.min(1f, rBase * 1.18f), Math.min(1f, gBase * 1.18f), Math.min(1f, bBase * 1.18f), 1.0f);
         }
     }
 }
