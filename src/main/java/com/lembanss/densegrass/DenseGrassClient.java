@@ -1,4 +1,4 @@
-package com.lembanss.densegrass;
+ package com.lembanss.densegrass;
 
 import com.lembanss.densegrass.config.DenseGrassConfig;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -93,9 +93,10 @@ public class DenseGrassClient implements ClientModInitializer {
         Random rand = new Random(seed);
         int baseColor = world.getBiome(pos).value().getGrassColorAt(pos.getX(), pos.getZ());
 
-        float rBase = MathHelper.clamp((((baseColor >> 16) & 0xFF) / 255.0f) * 0.92f + 0.06f, 0.2f, 0.65f);
-        float gBase = MathHelper.clamp((((baseColor >> 8) & 0xFF) / 255.0f) * 1.05f + 0.08f, 0.45f, 0.92f);
-        float bBase = MathHelper.clamp(((baseColor & 0xFF) / 255.0f) * 0.85f + 0.04f, 0.15f, 0.48f);
+        float shade = DenseGrassConfig.INSTANCE.grassBrightness;
+        float rBase = MathHelper.clamp((((baseColor >> 16) & 0xFF) / 255.0f) * shade, 0.12f, 0.55f);
+        float gBase = MathHelper.clamp((((baseColor >> 8) & 0xFF) / 255.0f) * shade, 0.28f, 0.78f);
+        float bBase = MathHelper.clamp(((baseColor & 0xFF) / 255.0f) * shade, 0.08f, 0.42f);
 
         int blades = DenseGrassConfig.INSTANCE.grassDensity;
         float width = 0.055f * DenseGrassConfig.INSTANCE.grassThickness;
@@ -127,11 +128,9 @@ public class DenseGrassClient implements ClientModInitializer {
             float dx = MathHelper.cos(angle) * width;
             float dz = MathHelper.sin(angle) * width;
 
-            buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBase * 0.78f, gBase * 0.82f, bBase * 0.78f, 1.0f);
-            buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBase * 0.78f, gBase * 0.82f, bBase * 0.78f, 1.0f);
-            buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(Math.min(1f, rBase * 1.15f), Math.min(1f, gBase * 1.15f), Math.min(1f, bBase * 1.12f), 1.0f);
+            buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBase * 0.72f, gBase * 0.76f, bBase * 0.72f, 1.0f);
+            buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBase * 0.72f, gBase * 0.76f, bBase * 0.72f, 1.0f);
+            buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(Math.min(1f, rBase * 1.05f), Math.min(1f, gBase * 1.08f), Math.min(1f, bBase * 1.04f), 1.0f);
         }
     }
 }
-
-    
