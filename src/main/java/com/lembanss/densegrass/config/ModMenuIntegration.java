@@ -23,14 +23,19 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.enabled = val)
                     .build());
 
-            general.addEntry(entryBuilder.startIntSlider(Text.literal("Grass Density (Blades/Block)"), DenseGrassConfig.INSTANCE.grassDensity, 1, 16)
-                    .setDefaultValue(10)
+            general.addEntry(entryBuilder.startIntSlider(Text.literal("Grass Density (Blades/Block)"), DenseGrassConfig.INSTANCE.grassDensity, 1, 100)
+                    .setDefaultValue(24)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassDensity = val)
                     .build());
 
             general.addEntry(entryBuilder.startFloatField(Text.literal("Grass Height Multiplier"), DenseGrassConfig.INSTANCE.grassHeight)
                     .setDefaultValue(1.35f)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassHeight = val)
+                    .build());
+
+            general.addEntry(entryBuilder.startFloatField(Text.literal("Grass Thickness Multiplier"), DenseGrassConfig.INSTANCE.grassThickness)
+                    .setDefaultValue(1.4f)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassThickness = val)
                     .build());
 
             general.addEntry(entryBuilder.startFloatField(Text.literal("Wind Wave Speed"), DenseGrassConfig.INSTANCE.windSpeed)
@@ -43,14 +48,9 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.entityPhysics = val)
                     .build());
 
-            general.addEntry(entryBuilder.startBooleanToggle(Text.literal("Use Custom Grass Color"), DenseGrassConfig.INSTANCE.useCustomColor)
-                    .setDefaultValue(false)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.useCustomColor = val)
-                    .build());
-
-            general.addEntry(entryBuilder.startColorField(Text.literal("Custom Grass Color"), DenseGrassConfig.INSTANCE.customColorHex)
-                    .setDefaultValue(0x79C05A)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.customColorHex = val)
+            general.addEntry(entryBuilder.startBooleanToggle(Text.literal("Hide Vanilla Grass Plants"), DenseGrassConfig.INSTANCE.hideVanillaGrass)
+                    .setDefaultValue(true)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.hideVanillaGrass = val)
                     .build());
 
             builder.setSavingRunnable(DenseGrassConfig::save);
@@ -58,3 +58,4 @@ public class ModMenuIntegration implements ModMenuApi {
         };
     }
 }
+
