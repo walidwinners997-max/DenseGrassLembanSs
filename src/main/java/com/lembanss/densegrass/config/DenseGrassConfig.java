@@ -12,7 +12,18 @@ public class DenseGrassConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public static DenseGrassConfig INSTANCE = new DenseGrassConfig();
 
+    public enum GrassStyle {
+        RIBBON_FUR("Ribbon Fur (Ultra Lush)"),
+        SILKY_BLADES("Silky Blades"),
+        WILD_MEADOW("Wild Meadow (V-Twin)");
+
+        private final String displayName;
+        GrassStyle(String displayName) { this.displayName = displayName; }
+        @Override public String toString() { return displayName; }
+    }
+
     public boolean enabled = true;
+    public GrassStyle grassStyle = GrassStyle.RIBBON_FUR;
     public int renderChunks = 3;
     public int windChunks = 2;
     public int grassDensity = 24;
@@ -26,7 +37,11 @@ public class DenseGrassConfig {
     public static void load() {
         if (CONFIG_FILE.exists()) {
             try (FileReader reader = new FileReader(CONFIG_FILE)) {
-                INSTANCE = GSON.fromJson(reader, DenseGrassConfig.class);
+                DenseGrassConfig loaded = GSON.fromJson(reader, DenseGrassConfig.class);
+                if (loaded != null) {
+                    if (loaded.grassStyle == null) loaded.grassStyle = GrassStyle.RIBBON_FUR;
+                    INSTANCE = loaded;
+                }
             } catch (Exception e) {
                 e.printStackTrace();
             }
