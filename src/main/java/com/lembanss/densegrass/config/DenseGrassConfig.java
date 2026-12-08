@@ -13,6 +13,8 @@ public class DenseGrassConfig {
     public static DenseGrassConfig INSTANCE = new DenseGrassConfig();
 
     public boolean enabled = true;
+    public int renderChunks = 3;
+    public int windChunks = 2;
     public int grassDensity = 24;
     public float grassHeight = 1.35f;
     public float grassThickness = 1.4f;
