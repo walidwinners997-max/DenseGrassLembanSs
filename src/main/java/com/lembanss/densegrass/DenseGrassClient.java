@@ -41,6 +41,13 @@ public class DenseGrassClient implements ClientModInitializer {
                 lastCacheClearTick = worldTime;
             }
 
+            float weatherMultiplier = 1.0f;
+            if (world.isThundering()) {
+                weatherMultiplier = 2.15f;
+            } else if (world.isRaining()) {
+                weatherMultiplier = 1.60f;
+            }
+
             Vec3d camPos = context.camera().getPos();
             float yawRad = context.camera().getYaw() * 0.017453292F;
             double lookX = -MathHelper.sin(yawRad);
@@ -67,7 +74,7 @@ public class DenseGrassClient implements ClientModInitializer {
             int windRadiusSq = windRadius * windRadius;
 
             float tickDelta = context.tickCounter().getTickDelta(true);
-            float time = (worldTime + tickDelta) * 0.045f * DenseGrassConfig.INSTANCE.windSpeed;
+            float time = (worldTime + tickDelta) * 0.055f * DenseGrassConfig.INSTANCE.windSpeed * (weatherMultiplier > 1.0f ? 1.25f : 1.0f);
             List<Entity> nearbyEntities = DenseGrassConfig.INSTANCE.entityPhysics ?
                     world.getOtherEntities(null, cameraEntity.getBoundingBox().expand(Math.min(renderRadius, 32))) : List.of();
             boolean hasEntities = !nearbyEntities.isEmpty();
@@ -98,7 +105,7 @@ public class DenseGrassClient implements ClientModInitializer {
                             BlockState above = world.getBlockState(pos);
                             if (above.isAir() || isVanillaGrassPlant(above)) {
                                 pos.setY(wy);
-                                renderBlockGrass(matrices.peek().getPositionMatrix(), buffer, world, pos, time, nearbyEntities, checkPhysics, distSq, animateWind);
+                                renderBlockGrass(matrices.peek().getPositionMatrix(), buffer, world, pos, time, weatherMultiplier, nearbyEntities, checkPhysics, distSq, animateWind);
                             }
                         }
                     }
@@ -139,7 +146,7 @@ public class DenseGrassClient implements ClientModInitializer {
         return (seed & 0x7FFFFFFF) * 4.6566129E-10f;
     }
 
-    private void renderBlockGrass(Matrix4f matrix, BufferBuilder buffer, World world, BlockPos pos, float time, List<Entity> entities, boolean checkPhysics, int distSq, boolean animateWind) {
+    private void renderBlockGrass(Matrix4f matrix, BufferBuilder buffer, World world, BlockPos pos, float time, float weatherMult, List<Entity> entities, boolean checkPhysics, int distSq, boolean animateWind) {
         int bxInt = pos.getX();
         int byInt = pos.getY();
         int bzInt = pos.getZ();
@@ -173,17 +180,24 @@ public class DenseGrassClient implements ClientModInitializer {
             int s = baseSeed + i * 1664525;
             float bx = bxInt + fastHashFloat(s);
             float bz = bzInt + fastHashFloat(s + 1013904223);
-            float height = (0.55f + fastHashFloat(s + 374761393) * 0.45f) * heightScale;
+            float rawHeight = (0.55f + fastHashFloat(s + 374761393) * 0.45f) * heightScale;
             float angle = fastHashFloat(s + 668265263) * 6.2831855f;
 
             float swayX = 0.0f;
             float swayZ = 0.0f;
+            float bendDrop = 0.0f;
 
             if (animateWind) {
-                float gust = MathHelper.sin(time * 0.85f - bx * 0.17f - bz * 0.13f);
-                float cross = MathHelper.sin(time * 1.37f - bx * 0.29f + bz * 0.23f) * 0.45f;
-                swayX = 0.08f + (gust + cross) * 0.21f;
-                swayZ = 0.04f + MathHelper.cos(time * 1.13f - bz * 0.21f + bx * 0.11f) * 0.15f;
+                // Directional rolling wind wave moving steadily across the meadow (0 to 1 pulse)
+                float wave1 = 0.5f + 0.5f * MathHelper.sin(time - (bx * 0.14f + bz * 0.09f));
+                float wave2 = 0.5f + 0.5f * MathHelper.sin(time * 0.63f - (bx * 0.07f + bz * 0.05f));
+                float gust = (wave1 * 0.65f + wave2 * 0.35f) * weatherMult;
+                float microFlutter = MathHelper.sin(time * 2.1f + i) * 0.04f;
+
+                float leanStrength = (0.18f + gust * 0.42f + microFlutter) * rawHeight;
+                swayX = leanStrength * 0.86f;
+                swayZ = leanStrength * 0.50f;
+                bendDrop = Math.min(rawHeight * 0.38f, leanStrength * leanStrength * 0.28f);
             }
 
             if (checkPhysics) {
@@ -195,42 +209,44 @@ public class DenseGrassClient implements ClientModInitializer {
                     double eDistSq = dx * dx + dz * dz;
                     if (dy < 1.5 && eDistSq < 1.44 && eDistSq > 0.001) {
                         float invDist = 1.0f / (float) Math.sqrt(eDistSq);
-                        float push = (1.2f - (1.0f / invDist)) * 0.65f;
+                        float push = (1.2f - (1.0f / invDist)) * 0.68f;
                         swayX += (float) dx * invDist * push;
                         swayZ += (float) dz * invDist * push;
+                        bendDrop += push * 0.25f;
                     }
                 }
             }
 
+            float tipY = by + Math.max(0.15f, rawHeight - bendDrop);
             float dx = MathHelper.cos(angle) * baseWidth;
             float dz = MathHelper.sin(angle) * baseWidth;
 
             if (style == GrassStyle.RIBBON_FUR) {
-                float curlX = -dz * 1.8f + swayX;
-                float curlZ = dx * 1.8f + swayZ;
-                float tipDx = dx * 0.45f;
-                float tipDz = dz * 0.45f;
+                float curlX = -dz * 0.8f + swayX;
+                float curlZ = dx * 0.8f + swayZ;
+                float tipDx = dx * 0.42f;
+                float tipDz = dz * 0.42f;
 
                 buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
                 buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
-                buffer.vertex(matrix, bx + curlX + tipDx, by + height, bz + curlZ + tipDz).color(rTop, gTop, bTop, 1.0f);
+                buffer.vertex(matrix, bx + curlX + tipDx, tipY, bz + curlZ + tipDz).color(rTop, gTop, bTop, 1.0f);
 
                 buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
-                buffer.vertex(matrix, bx + curlX + tipDx, by + height, bz + curlZ + tipDz).color(rTop, gTop, bTop, 1.0f);
-                buffer.vertex(matrix, bx + curlX - tipDx, by + height, bz + curlZ - tipDz).color(rTop, gTop, bTop, 1.0f);
+                buffer.vertex(matrix, bx + curlX + tipDx, tipY, bz + curlZ + tipDz).color(rTop, gTop, bTop, 1.0f);
+                buffer.vertex(matrix, bx + curlX - tipDx, tipY, bz + curlZ - tipDz).color(rTop, gTop, bTop, 1.0f);
             } else if (style == GrassStyle.WILD_MEADOW) {
-                float lean = 0.14f;
+                float lean = 0.10f;
                 buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
                 buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
-                buffer.vertex(matrix, bx - dz * 2.2f + swayX - lean, by + height, bz + dx * 2.2f + swayZ).color(rTop, gTop, bTop, 1.0f);
+                buffer.vertex(matrix, bx - dz * 1.4f + swayX - lean, tipY, bz + dx * 1.4f + swayZ).color(rTop, gTop, bTop, 1.0f);
 
                 buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
                 buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
-                buffer.vertex(matrix, bx + dz * 2.2f + swayX + lean, by + height * 0.88f, bz - dx * 2.2f + swayZ).color(rTop, gTop, bTop, 1.0f);
+                buffer.vertex(matrix, bx + dz * 1.4f + swayX + lean, tipY * 0.96f, bz - dx * 1.4f + swayZ).color(rTop, gTop, bTop, 1.0f);
             } else {
                 buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
                 buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
-                buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(rTop, gTop, bTop, 1.0f);
+                buffer.vertex(matrix, bx + swayX, tipY, bz + swayZ).color(rTop, gTop, bTop, 1.0f);
             }
         }
     }
