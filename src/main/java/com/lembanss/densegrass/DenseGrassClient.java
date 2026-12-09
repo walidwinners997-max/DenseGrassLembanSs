@@ -192,19 +192,37 @@ public class DenseGrassClient implements ClientModInitializer {
             float swayZ = dirZ * naturalTilt;
             float bendDrop = naturalTilt * 0.25f;
 
-            if (animateWind) {
-                // Sweeping wind band moving across the field like an invisible hand brushing the grass
-                float phase = time * 1.15f - (bx * 0.15f + bz * 0.10f);
-                float rawWave = 0.5f + 0.5f * MathHelper.sin(phase);
-                float gustBand = rawWave * rawWave * rawWave; // Sharp sweeping wave crest
-                float secondaryRipple = (0.5f + 0.5f * MathHelper.sin(time * 1.8f - (bx * 0.27f - bz * 0.19f))) * 0.25f;
-                float flutter = MathHelper.sin(time * 3.1f + i * 1.7f) * 0.03f;
+                        if (animateWind) {
+                DenseGrassConfig.WindStyle wStyle = DenseGrassConfig.INSTANCE.windStyle;
+                float microFlutter = MathHelper.sin(time * 2.4f + i * 1.3f) * 0.03f;
 
-                float windPush = ((gustBand * 0.55f + secondaryRipple * 0.25f) * weatherMult + flutter) * rawHeight;
-                swayX += windPush * 0.85f;
-                swayZ += windPush * 0.52f;
-                bendDrop += windPush * 0.32f;
+                if (wStyle == DenseGrassConfig.WindStyle.DIRECTIONAL_GUSTS) {
+                    float wave1 = 0.5f + 0.5f * MathHelper.sin(time - (bx * 0.14f + bz * 0.09f));
+                    float wave2 = 0.5f + 0.5f * MathHelper.sin(time * 0.63f - (bx * 0.07f + bz * 0.05f));
+                    float gust = wave1 * 0.65f + wave2 * 0.35f;
+                    float lean = (0.42f * weatherMult + gust * 0.24f * weatherMult + microFlutter) * rawHeight;
+                    swayX += lean * 0.92f;
+                    swayZ += lean * 0.38f;
+                    bendDrop += lean * 0.30f;
+                } else if (wStyle == DenseGrassConfig.WindStyle.GENTLE_BREEZE) {
+                    float breezeX = MathHelper.sin(time * 0.85f - bx * 0.17f - bz * 0.13f);
+                    float breezeZ = MathHelper.cos(time * 1.13f - bz * 0.21f + bx * 0.11f);
+                    swayX += (0.08f + breezeX * 0.20f * weatherMult + microFlutter) * rawHeight;
+                    swayZ += (0.04f + breezeZ * 0.15f * weatherMult) * rawHeight;
+                    bendDrop += Math.abs(breezeX) * 0.08f * rawHeight;
+                } else {
+                    // CURVED_WAVEFRONT (S-Wave)
+                    float curveOffset = MathHelper.sin(bz * 0.22f + time * 0.45f) * 3.8f
+                                      + MathHelper.cos(bx * 0.18f - time * 0.35f) * 2.4f;
+                    float waveFront = 0.5f + 0.5f * MathHelper.sin(time * 1.15f - (bx * 0.20f + bz * 0.14f + curveOffset * 0.25f));
+                    float waveCrest = waveFront * waveFront;
+                    float lean = (0.14f + waveCrest * 0.52f * weatherMult + microFlutter) * rawHeight;
+                    swayX += lean * 0.85f;
+                    swayZ += lean * 0.45f + MathHelper.sin(time * 0.9f + bx * 0.15f) * 0.08f * rawHeight;
+                    bendDrop += lean * 0.30f;
+                }
             }
+
 
             if (checkPhysics) {
                 for (int eIdx = 0; eIdx < entities.size(); eIdx++) {
