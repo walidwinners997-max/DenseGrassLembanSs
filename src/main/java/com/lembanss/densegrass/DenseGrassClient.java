@@ -146,7 +146,7 @@ public class DenseGrassClient implements ClientModInitializer {
         return (seed & 0x7FFFFFFF) * 4.6566129E-10f;
     }
 
-    private void renderBlockGrass(Matrix4f matrix, BufferBuilder buffer, World world, BlockPos pos, float time, float weatherMult, List<Entity> entities, boolean checkPhysics, int distSq, boolean animateWind) {
+        private void renderBlockGrass(Matrix4f matrix, BufferBuilder buffer, World world, BlockPos pos, float time, float weatherMult, List<Entity> entities, boolean checkPhysics, int distSq, boolean animateWind) {
         int bxInt = pos.getX();
         int byInt = pos.getY();
         int bzInt = pos.getZ();
@@ -161,7 +161,7 @@ public class DenseGrassClient implements ClientModInitializer {
         GrassStyle style = DenseGrassConfig.INSTANCE.grassStyle;
         int blades = DenseGrassConfig.INSTANCE.grassDensity;
         if (style == GrassStyle.WILD_MEADOW || style == GrassStyle.RIBBON_FUR) {
-            blades = Math.max(1, (int)(blades * 0.65f));
+            blades = Math.max(1, (int)(blades * 0.70f));
         }
         if (distSq > 2304) {
             blades = Math.max(2, blades >> 2);
@@ -169,10 +169,10 @@ public class DenseGrassClient implements ClientModInitializer {
             blades = Math.max(3, blades >> 1);
         }
 
-        float baseWidth = (style == GrassStyle.RIBBON_FUR ? 0.085f : 0.055f) * DenseGrassConfig.INSTANCE.grassThickness;
+        float baseWidth = (style == GrassStyle.RIBBON_FUR ? 0.072f : 0.048f) * DenseGrassConfig.INSTANCE.grassThickness;
         float heightScale = DenseGrassConfig.INSTANCE.grassHeight;
 
-        float rBot = rBase * 0.65f, gBot = gBase * 0.70f, bBot = bBase * 0.65f;
+        float rBot = rBase * 0.62f, gBot = gBase * 0.68f, bBot = bBase * 0.62f;
         float rTop = Math.min(1f, rBase * 1.08f), gTop = Math.min(1f, gBase * 1.12f), bTop = Math.min(1f, bBase * 1.06f);
         float by = byInt + 1.0f;
 
@@ -180,26 +180,32 @@ public class DenseGrassClient implements ClientModInitializer {
             int s = baseSeed + i * 1664525;
             float bx = bxInt + fastHashFloat(s);
             float bz = bzInt + fastHashFloat(s + 1013904223);
-            float rawHeight = (0.55f + fastHashFloat(s + 374761393) * 0.45f) * heightScale;
+            float rawHeight = (0.52f + fastHashFloat(s + 374761393) * 0.48f) * heightScale;
             float angle = fastHashFloat(s + 668265263) * 6.2831855f;
 
-            float swayX = 0.0f;
-            float swayZ = 0.0f;
-            float bendDrop = 0.0f;
+            float dirX = MathHelper.cos(angle);
+            float dirZ = MathHelper.sin(angle);
 
-                        if (animateWind) {
-                float wave1 = 0.5f + 0.5f * MathHelper.sin(time - (bx * 0.14f + bz * 0.09f));
-                float wave2 = 0.5f + 0.5f * MathHelper.sin(time * 0.63f - (bx * 0.07f + bz * 0.05f));
-                float gust = wave1 * 0.65f + wave2 * 0.35f;
-                float microFlutter = MathHelper.sin(time * 2.3f + i) * 0.035f;
+            // Natural 360-degree outward fur tilt (gives the soft carpet look from above)
+            float naturalTilt = (0.14f + fastHashFloat(s + 91234567) * 0.16f) * rawHeight;
+            float swayX = dirX * naturalTilt;
+            float swayZ = dirZ * naturalTilt;
+            float bendDrop = naturalTilt * 0.25f;
 
-                float baseLean = 0.42f * weatherMult;
-                float leanStrength = (baseLean + gust * 0.24f * weatherMult + microFlutter) * rawHeight;
-                swayX = leanStrength * 0.92f;
-                swayZ = leanStrength * 0.38f;
-                bendDrop = Math.min(rawHeight * 0.42f, leanStrength * leanStrength * 0.28f);
+            if (animateWind) {
+                // Sweeping wind band moving across the field like an invisible hand brushing the grass
+                float phase = time * 1.15f - (bx * 0.15f + bz * 0.10f);
+                float rawWave = 0.5f + 0.5f * MathHelper.sin(phase);
+                float gustBand = rawWave * rawWave * rawWave; // Sharp sweeping wave crest
+                float secondaryRipple = (0.5f + 0.5f * MathHelper.sin(time * 1.8f - (bx * 0.27f - bz * 0.19f))) * 0.25f;
+                float flutter = MathHelper.sin(time * 3.1f + i * 1.7f) * 0.03f;
+
+                float windPush = ((gustBand * 0.55f + secondaryRipple * 0.25f) * weatherMult + flutter) * rawHeight;
+                swayX += windPush * 0.85f;
+                swayZ += windPush * 0.52f;
+                bendDrop += windPush * 0.32f;
             }
- // Directional rolling wind wave moving steadily across the meadow (0 to 1 pulse)
+
             if (checkPhysics) {
                 for (int eIdx = 0; eIdx < entities.size(); eIdx++) {
                     Entity e = entities.get(eIdx);
@@ -209,33 +215,31 @@ public class DenseGrassClient implements ClientModInitializer {
                     double eDistSq = dx * dx + dz * dz;
                     if (dy < 1.5 && eDistSq < 1.44 && eDistSq > 0.001) {
                         float invDist = 1.0f / (float) Math.sqrt(eDistSq);
-                        float push = (1.2f - (1.0f / invDist)) * 0.68f;
+                        float push = (1.2f - (1.0f / invDist)) * 0.72f;
                         swayX += (float) dx * invDist * push;
                         swayZ += (float) dz * invDist * push;
-                        bendDrop += push * 0.25f;
+                        bendDrop += push * 0.28f;
                     }
                 }
             }
 
-            float tipY = by + Math.max(0.15f, rawHeight - bendDrop);
-            float dx = MathHelper.cos(angle) * baseWidth;
-            float dz = MathHelper.sin(angle) * baseWidth;
+            float tipY = by + Math.max(0.14f, rawHeight - bendDrop);
+            float dx = dirX * baseWidth;
+            float dz = dirZ * baseWidth;
 
             if (style == GrassStyle.RIBBON_FUR) {
-                float curlX = -dz * 0.8f + swayX;
-                float curlZ = dx * 0.8f + swayZ;
-                float tipDx = dx * 0.42f;
-                float tipDz = dz * 0.42f;
+                float tipDx = dx * 0.35f;
+                float tipDz = dz * 0.35f;
 
                 buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
                 buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
-                buffer.vertex(matrix, bx + curlX + tipDx, tipY, bz + curlZ + tipDz).color(rTop, gTop, bTop, 1.0f);
+                buffer.vertex(matrix, bx + swayX + tipDx, tipY, bz + swayZ + tipDz).color(rTop, gTop, bTop, 1.0f);
 
                 buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
-                buffer.vertex(matrix, bx + curlX + tipDx, tipY, bz + curlZ + tipDz).color(rTop, gTop, bTop, 1.0f);
-                buffer.vertex(matrix, bx + curlX - tipDx, tipY, bz + curlZ - tipDz).color(rTop, gTop, bTop, 1.0f);
+                buffer.vertex(matrix, bx + swayX + tipDx, tipY, bz + swayZ + tipDz).color(rTop, gTop, bTop, 1.0f);
+                buffer.vertex(matrix, bx + swayX - tipDx, tipY, bz + swayZ - tipDz).color(rTop, gTop, bTop, 1.0f);
             } else if (style == GrassStyle.WILD_MEADOW) {
-                float lean = 0.10f;
+                float lean = 0.12f;
                 buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
                 buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
                 buffer.vertex(matrix, bx - dz * 1.4f + swayX - lean, tipY, bz + dx * 1.4f + swayZ).color(rTop, gTop, bTop, 1.0f);
