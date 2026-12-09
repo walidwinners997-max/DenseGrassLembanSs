@@ -16,10 +16,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.joml.Matrix4f;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class DenseGrassClient implements ClientModInitializer {
+    private static final Map<Long, Integer> BIOME_COLOR_CACHE = new HashMap<>();
+    private static long lastCacheClearTick = 0;
+
     @Override
     public void onInitializeClient() {
         DenseGrassConfig.load();
@@ -31,7 +36,16 @@ public class DenseGrassClient implements ClientModInitializer {
             Entity cameraEntity = client.getCameraEntity();
             if (world == null || cameraEntity == null) return;
 
+            if (world.getTime() - lastCacheClearTick > 200) {
+                BIOME_COLOR_CACHE.clear();
+                lastCacheClearTick = world.getTime();
+            }
+
             Vec3d camPos = context.camera().getPos();
+            float yawRad = context.camera().getYaw() * 0.017453292F;
+            double lookX = -MathHelper.sin(yawRad);
+            double lookZ = MathHelper.cos(yawRad);
+
             MatrixStack matrices = context.matrixStack();
             if (matrices == null) return;
 
@@ -48,6 +62,7 @@ public class DenseGrassClient implements ClientModInitializer {
 
             BlockPos center = cameraEntity.getBlockPos();
             int renderRadius = MathHelper.clamp(DenseGrassConfig.INSTANCE.renderChunks, 1, 32) * 16;
+            int renderRadiusSq = renderRadius * renderRadius;
             int windRadius = MathHelper.clamp(DenseGrassConfig.INSTANCE.windChunks, 0, 32) * 16;
             int windRadiusSq = windRadius * windRadius;
 
@@ -60,11 +75,16 @@ public class DenseGrassClient implements ClientModInitializer {
             for (int x = -renderRadius; x <= renderRadius; x++) {
                 for (int z = -renderRadius; z <= renderRadius; z++) {
                     int distSq = x * x + z * z;
-                    if (distSq > renderRadius * renderRadius) continue;
+                    if (distSq > renderRadiusSq) continue;
+
+                    if (distSq > 36) {
+                        double dot = x * lookX + z * lookZ;
+                        if (dot < -Math.sqrt(distSq) * 0.35) continue;
+                    }
+
                     boolean animateWind = distSq <= windRadiusSq;
 
                     for (int y = -32; y <= 32; y++) {
-
                         pos.set(center.getX() + x, center.getY() + y, center.getZ() + z);
                         BlockState state = world.getBlockState(pos);
                         if (isGrassyGround(state)) {
@@ -96,10 +116,19 @@ public class DenseGrassClient implements ClientModInitializer {
         return state.isOf(Blocks.SHORT_GRASS) || state.isOf(Blocks.TALL_GRASS) || state.isOf(Blocks.FERN) || state.isOf(Blocks.LARGE_FERN);
     }
 
+    private int getCachedGrassColor(World world, BlockPos pos) {
+        long key = (((long) (pos.getX() >> 2)) << 32) ^ ((pos.getZ() >> 2) & 0xFFFFFFFFL);
+        Integer cached = BIOME_COLOR_CACHE.get(key);
+        if (cached != null) return cached;
+        int color = world.getBiome(pos).value().getGrassColorAt(pos.getX(), pos.getZ());
+        BIOME_COLOR_CACHE.put(key, color);
+        return color;
+    }
+
     private void renderBlockGrass(Matrix4f matrix, BufferBuilder buffer, World world, BlockPos pos, float time, List<Entity> entities, int distSq, boolean animateWind) {
         long seed = MathHelper.hashCode(pos.getX(), pos.getY(), pos.getZ());
         Random rand = new Random(seed);
-        int baseColor = world.getBiome(pos).value().getGrassColorAt(pos.getX(), pos.getZ());
+        int baseColor = getCachedGrassColor(world, pos);
 
         float shade = DenseGrassConfig.INSTANCE.grassBrightness;
         float rBase = MathHelper.clamp((((baseColor >> 16) & 0xFF) / 255.0f) * shade, 0.12f, 0.55f);
@@ -177,12 +206,12 @@ public class DenseGrassClient implements ClientModInitializer {
 
                 buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
                 buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
-                buffer.vertex(matrix, bx + dz * 2.2f + swayX + lean, by + height * 0.88f, bz - dx * 2.2f + swayZ).color(rTop, gTop, bTop, 1.0f);
-            } else {
-                buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
-                buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
-                buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(rTop, gTop, bTop, 1.0f);
-            }
-        }
-    }
+buffer.vertex(matrix, bx + dz * 2.2f + swayX + lean, by + height * 0.88f, bz - dx * 2.2f + swayZ).color(rTop, gTop, bTop, 1.0f);
+} else {
+buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
+buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot, gBot, bBot, 1.0f);
+buffer.vertex(matrix, bx + swayX, by + height, bz + swayZ).color(rTop, gTop, bTop, 1.0f);
+}
+}
+}
 }
