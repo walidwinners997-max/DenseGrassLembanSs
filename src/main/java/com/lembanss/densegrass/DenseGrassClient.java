@@ -187,19 +187,19 @@ public class DenseGrassClient implements ClientModInitializer {
             float swayZ = 0.0f;
             float bendDrop = 0.0f;
 
-            if (animateWind) {
-                // Directional rolling wind wave moving steadily across the meadow (0 to 1 pulse)
+                        if (animateWind) {
                 float wave1 = 0.5f + 0.5f * MathHelper.sin(time - (bx * 0.14f + bz * 0.09f));
                 float wave2 = 0.5f + 0.5f * MathHelper.sin(time * 0.63f - (bx * 0.07f + bz * 0.05f));
-                float gust = (wave1 * 0.65f + wave2 * 0.35f) * weatherMult;
-                float microFlutter = MathHelper.sin(time * 2.1f + i) * 0.04f;
+                float gust = wave1 * 0.65f + wave2 * 0.35f;
+                float microFlutter = MathHelper.sin(time * 2.3f + i) * 0.035f;
 
-                float leanStrength = (0.18f + gust * 0.42f + microFlutter) * rawHeight;
-                swayX = leanStrength * 0.86f;
-                swayZ = leanStrength * 0.50f;
-                bendDrop = Math.min(rawHeight * 0.38f, leanStrength * leanStrength * 0.28f);
+                float baseLean = 0.42f * weatherMult;
+                float leanStrength = (baseLean + gust * 0.24f * weatherMult + microFlutter) * rawHeight;
+                swayX = leanStrength * 0.92f;
+                swayZ = leanStrength * 0.38f;
+                bendDrop = Math.min(rawHeight * 0.42f, leanStrength * leanStrength * 0.28f);
             }
-
+ // Directional rolling wind wave moving steadily across the meadow (0 to 1 pulse)
             if (checkPhysics) {
                 for (int eIdx = 0; eIdx < entities.size(); eIdx++) {
                     Entity e = entities.get(eIdx);
