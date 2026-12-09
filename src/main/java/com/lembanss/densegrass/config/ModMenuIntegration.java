@@ -28,6 +28,11 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassStyle = val)
                     .build());
 
+            general.addEntry(entryBuilder.startEnumSelector(Text.literal("Wind Motion Style"), DenseGrassConfig.WindStyle.class, DenseGrassConfig.INSTANCE.windStyle)
+                    .setDefaultValue(DenseGrassConfig.WindStyle.CURVED_WAVEFRONT)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.windStyle = val)
+                    .build());
+
             general.addEntry(entryBuilder.startIntSlider(Text.literal("Grass Render Distance (Chunks)"), DenseGrassConfig.INSTANCE.renderChunks, 1, 32)
                     .setDefaultValue(3)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.renderChunks = val)
