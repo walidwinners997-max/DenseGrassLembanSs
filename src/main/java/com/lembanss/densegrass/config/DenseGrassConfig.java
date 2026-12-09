@@ -22,8 +22,19 @@ public class DenseGrassConfig {
         @Override public String toString() { return displayName; }
     }
 
+    public enum WindStyle {
+        CURVED_WAVEFRONT("Curved Wavefront (S-Wave)"),
+        DIRECTIONAL_GUSTS("Directional Gusts (Leaning)"),
+        GENTLE_BREEZE("Gentle Breeze (Classic)");
+
+        private final String displayName;
+        WindStyle(String displayName) { this.displayName = displayName; }
+        @Override public String toString() { return displayName; }
+    }
+
     public boolean enabled = true;
     public GrassStyle grassStyle = GrassStyle.RIBBON_FUR;
+    public WindStyle windStyle = WindStyle.CURVED_WAVEFRONT;
     public int renderChunks = 3;
     public int windChunks = 2;
     public int grassDensity = 24;
@@ -40,6 +51,7 @@ public class DenseGrassConfig {
                 DenseGrassConfig loaded = GSON.fromJson(reader, DenseGrassConfig.class);
                 if (loaded != null) {
                     if (loaded.grassStyle == null) loaded.grassStyle = GrassStyle.RIBBON_FUR;
+                    if (loaded.windStyle == null) loaded.windStyle = WindStyle.CURVED_WAVEFRONT;
                     INSTANCE = loaded;
                 }
             } catch (Exception e) {
