@@ -422,7 +422,31 @@ public class DenseGrassClient implements ClientModInitializer {
             float dx = dirX * baseWidth;
             float dz = dirZ * baseWidth;
 
-                        if (style == GrassStyle.RIBBON_FUR) {
+                                    if (style == GrassStyle.PRISMATIC_3D) {
+                float perpX = -dz * 0.65f;
+                float perpZ = dx * 0.65f;
+                float spineX = bx + perpX;
+                float spineZ = bz + perpZ;
+
+                float tipX = bx + swayX + perpX * 0.35f;
+                float tipZ = bz + swayZ + perpZ * 0.35f;
+
+                float rLit = Math.min(1f, rTip * 1.08f);
+                float gLit = Math.min(1f, gTip * 1.06f);
+                float bLit = Math.min(1f, bTip * 1.04f);
+
+                float rShd = rTip * 0.78f;
+                float gShd = gTip * 0.82f;
+                float bShd = bTip * 0.78f;
+
+                buffer.vertex(matrix, bx - dx, by, bz - dz).color(rBot, gBot, bBot, 1.0f);
+                buffer.vertex(matrix, spineX, by, spineZ).color(rBot * 1.12f, gBot * 1.12f, bBot * 1.12f, 1.0f);
+                buffer.vertex(matrix, tipX, tipY, tipZ).color(rLit, gLit, bLit, 1.0f);
+
+                buffer.vertex(matrix, spineX, by, spineZ).color(rBot * 1.12f, gBot * 1.12f, bBot * 1.12f, 1.0f);
+                buffer.vertex(matrix, bx + dx, by, bz + dz).color(rBot * 0.88f, gBot * 0.90f, bBot * 0.88f, 1.0f);
+                buffer.vertex(matrix, tipX, tipY, tipZ).color(rShd, gShd, bShd, 1.0f);
+            } else if (style == GrassStyle.RIBBON_FUR) {
                 float tipDx = dx * 0.35f;
                 float tipDz = dz * 0.35f;
 
