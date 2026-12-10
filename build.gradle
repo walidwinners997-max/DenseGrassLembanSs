@@ -12,8 +12,8 @@ base {
 
 repositories {
     mavenCentral()
-    maven { url = uri('https://shedaniel.me') }
-    maven { url = uri('https://terraformersmc.com') }
+    maven { url = 'https://' + 'maven.shedaniel.me/' }
+    maven { url = 'https://' + 'https://terraformersmc.com' }
 }
 
 dependencies {
