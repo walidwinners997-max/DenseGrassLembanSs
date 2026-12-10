@@ -13,11 +13,11 @@ public class ModMenuIntegration implements ModMenuApi {
         return parent -> {
             ConfigBuilder builder = ConfigBuilder.create()
                     .setParentScreen(parent)
-                    .setTitle(Text.literal("Dense Grass for LembanSs v1.3"));
+                    .setTitle(Text.literal("Dense Grass for LembanSs v1.4"));
 
             ConfigEntryBuilder eb = builder.entryBuilder();
 
-            // Tab 1: General & Shape
+            // Tab 1: General & Shape (All Sliders!)
             ConfigCategory shapeCat = builder.getOrCreateCategory(Text.literal("General & Shape"));
 
             shapeCat.addEntry(eb.startBooleanToggle(Text.literal("Enable Dense Grass"), DenseGrassConfig.INSTANCE.enabled)
@@ -30,39 +30,39 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassStyle = val)
                     .build());
 
-            shapeCat.addEntry(eb.startIntSlider(Text.literal("Grass Render Distance (Chunks)"), DenseGrassConfig.INSTANCE.renderChunks, 1, 32)
+            shapeCat.addEntry(eb.startIntSlider(Text.literal("Render Distance (Chunks)"), DenseGrassConfig.INSTANCE.renderChunks, 1, 32)
                     .setDefaultValue(3)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.renderChunks = val)
                     .build());
 
             shapeCat.addEntry(eb.startIntSlider(Text.literal("Grass Density (Blades/Block)"), DenseGrassConfig.INSTANCE.grassDensity, 1, 100)
-                    .setDefaultValue(28)
+                    .setDefaultValue(32)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassDensity = val)
                     .build());
 
-            shapeCat.addEntry(eb.startFloatField(Text.literal("Grass Height Multiplier"), DenseGrassConfig.INSTANCE.grassHeight)
-                    .setDefaultValue(1.35f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassHeight = val)
+            shapeCat.addEntry(eb.startIntSlider(Text.literal("Grass Height (%)"), DenseGrassConfig.INSTANCE.grassHeightPct, 50, 300)
+                    .setDefaultValue(135)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassHeightPct = val)
                     .build());
 
-            shapeCat.addEntry(eb.startFloatField(Text.literal("Height Variation (0.0 Flat - 1.0 Wild)"), DenseGrassConfig.INSTANCE.heightVariation)
-                    .setDefaultValue(0.55f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.heightVariation = val)
+            shapeCat.addEntry(eb.startIntSlider(Text.literal("Height Variation (%)"), DenseGrassConfig.INSTANCE.heightVariationPct, 0, 100)
+                    .setDefaultValue(55)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.heightVariationPct = val)
                     .build());
 
-            shapeCat.addEntry(eb.startFloatField(Text.literal("Natural Patchiness (0.0 Even - 1.0 Clumpy)"), DenseGrassConfig.INSTANCE.grassPatchiness)
-                    .setDefaultValue(0.25f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassPatchiness = val)
+            shapeCat.addEntry(eb.startIntSlider(Text.literal("Natural Patchiness (%)"), DenseGrassConfig.INSTANCE.grassPatchinessPct, 0, 100)
+                    .setDefaultValue(25)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassPatchinessPct = val)
                     .build());
 
-            shapeCat.addEntry(eb.startFloatField(Text.literal("Grass Thickness Multiplier"), DenseGrassConfig.INSTANCE.grassThickness)
-                    .setDefaultValue(1.35f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassThickness = val)
+            shapeCat.addEntry(eb.startIntSlider(Text.literal("Grass Thickness (%)"), DenseGrassConfig.INSTANCE.grassThicknessPct, 50, 250)
+                    .setDefaultValue(135)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassThicknessPct = val)
                     .build());
 
-            shapeCat.addEntry(eb.startFloatField(Text.literal("Blade Outward Spread (0.0 Straight - 0.6 Wide)"), DenseGrassConfig.INSTANCE.spreadAngle)
-                    .setDefaultValue(0.28f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.spreadAngle = val)
+            shapeCat.addEntry(eb.startIntSlider(Text.literal("Blade Outward Spread (%)"), DenseGrassConfig.INSTANCE.spreadAnglePct, 0, 100)
+                    .setDefaultValue(30)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.spreadAnglePct = val)
                     .build());
 
             shapeCat.addEntry(eb.startBooleanToggle(Text.literal("Grow on Dirt & Coarse Dirt"), DenseGrassConfig.INSTANCE.growOnDirt)
@@ -75,37 +75,37 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.hideVanillaGrass = val)
                     .build());
 
-            // Tab 2: Wind & Physics
-            ConfigCategory windCat = builder.getOrCreateCategory(Text.literal("Wind & Physics"));
+            // Tab 2: Wind, Physics & Particles (All Sliders!)
+            ConfigCategory windCat = builder.getOrCreateCategory(Text.literal("Wind & Particles"));
 
             windCat.addEntry(eb.startEnumSelector(Text.literal("Wind Motion Style"), DenseGrassConfig.WindStyle.class, DenseGrassConfig.INSTANCE.windStyle)
                     .setDefaultValue(DenseGrassConfig.WindStyle.CLUMP_SWIRL)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.windStyle = val)
                     .build());
 
-            windCat.addEntry(eb.startIntSlider(Text.literal("Wind Animation Distance (Chunks)"), DenseGrassConfig.INSTANCE.windChunks, 0, 32)
+            windCat.addEntry(eb.startIntSlider(Text.literal("Wind Distance (Chunks)"), DenseGrassConfig.INSTANCE.windChunks, 0, 32)
                     .setDefaultValue(2)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.windChunks = val)
                     .build());
 
-            windCat.addEntry(eb.startFloatField(Text.literal("Wind Lean Strength (0.2 Gentle - 2.0 Storm)"), DenseGrassConfig.INSTANCE.windStrength)
-                    .setDefaultValue(1.15f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.windStrength = val)
+            windCat.addEntry(eb.startIntSlider(Text.literal("Wind Lean Strength (%)"), DenseGrassConfig.INSTANCE.windStrengthPct, 0, 250)
+                    .setDefaultValue(115)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.windStrengthPct = val)
                     .build());
 
-            windCat.addEntry(eb.startIntSlider(Text.literal("Wind Direction Angle (Degrees)"), DenseGrassConfig.INSTANCE.windDirection, 0, 360)
+            windCat.addEntry(eb.startIntSlider(Text.literal("Wind Direction (Degrees)"), DenseGrassConfig.INSTANCE.windDirection, 0, 360)
                     .setDefaultValue(30)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.windDirection = val)
                     .build());
 
-            windCat.addEntry(eb.startFloatField(Text.literal("Wind Wave Speed"), DenseGrassConfig.INSTANCE.windSpeed)
-                    .setDefaultValue(1.2f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.windSpeed = val)
+            windCat.addEntry(eb.startIntSlider(Text.literal("Wind Wave Speed (%)"), DenseGrassConfig.INSTANCE.windSpeedPct, 10, 300)
+                    .setDefaultValue(120)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.windSpeedPct = val)
                     .build());
 
-            windCat.addEntry(eb.startFloatField(Text.literal("Wind Wave Scale (0.4 Tight - 2.5 Wide)"), DenseGrassConfig.INSTANCE.waveScale)
-                    .setDefaultValue(0.9f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.waveScale = val)
+            windCat.addEntry(eb.startIntSlider(Text.literal("Wind Wave Scale (%)"), DenseGrassConfig.INSTANCE.waveScalePct, 25, 250)
+                    .setDefaultValue(90)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.waveScalePct = val)
                     .build());
 
             windCat.addEntry(eb.startBooleanToggle(Text.literal("Entity Collision & Footstep Trails"), DenseGrassConfig.INSTANCE.entityPhysics)
@@ -113,41 +113,56 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.entityPhysics = val)
                     .build());
 
-            windCat.addEntry(eb.startFloatField(Text.literal("Entity Push Force (0.2 Soft - 1.5 Strong)"), DenseGrassConfig.INSTANCE.pushForce)
-                    .setDefaultValue(0.78f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.pushForce = val)
+            windCat.addEntry(eb.startIntSlider(Text.literal("Entity Push Force (%)"), DenseGrassConfig.INSTANCE.pushForcePct, 10, 200)
+                    .setDefaultValue(80)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.pushForcePct = val)
                     .build());
 
-            windCat.addEntry(eb.startFloatField(Text.literal("Footstep Trail Recovery (Seconds)"), DenseGrassConfig.INSTANCE.trailRecoverySeconds)
-                    .setDefaultValue(4.0f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.trailRecoverySeconds = val)
+            windCat.addEntry(eb.startIntSlider(Text.literal("Footstep Trail Duration (0.1s)"), DenseGrassConfig.INSTANCE.trailRecoveryPct, 5, 150)
+                    .setDefaultValue(40)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.trailRecoveryPct = val)
                     .build());
 
-            // Tab 3: Colors & Visuals
-            ConfigCategory colorCat = builder.getOrCreateCategory(Text.literal("Colors & Visuals"));
-
-            colorCat.addEntry(eb.startFloatField(Text.literal("Grass Color Shade (0.5 Dark - 1.1 Light)"), DenseGrassConfig.INSTANCE.grassBrightness)
-                    .setDefaultValue(0.85f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassBrightness = val)
-                    .build());
-
-            colorCat.addEntry(eb.startFloatField(Text.literal("Root Shadow Depth (0.3 Deep - 0.9 Soft)"), DenseGrassConfig.INSTANCE.rootShadow)
-                    .setDefaultValue(0.60f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.rootShadow = val)
-                    .build());
-
-            colorCat.addEntry(eb.startFloatField(Text.literal("Sunlit Tip Golden Glow (0.0 Off - 0.5 Warm)"), DenseGrassConfig.INSTANCE.goldenTipTint)
-                    .setDefaultValue(0.0f)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.goldenTipTint = val)
-                    .build());
-
-            colorCat.addEntry(eb.startBooleanToggle(Text.literal("Snowy Biome Frost Tips"), DenseGrassConfig.INSTANCE.snowyFrostTips)
+            windCat.addEntry(eb.startBooleanToggle(Text.literal("Enable Impact & Gust Particles"), DenseGrassConfig.INSTANCE.enableParticles)
                     .setDefaultValue(true)
-                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.snowyFrostTips = val)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.enableParticles = val)
                     .build());
 
-            builder.setSavingRunnable(DenseGrassConfig::save);
-            return builder.build();
-        };
-    }
-}
+            windCat.addEntry(eb.startIntSlider(Text.literal("Particle Burst Amount"), DenseGrassConfig.INSTANCE.particleBurstCount, 1, 40)
+                    .setDefaultValue(12)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.particleBurstCount = val)
+                    .build());
+
+            // Tab 3: Colors & Gloss Sheen (All Sliders + Color Picker!)
+            ConfigCategory colorCat = builder.getOrCreateCategory(Text.literal("Colors & Sheen"));
+
+            colorCat.addEntry(eb.startIntSlider(Text.literal("Overall Brightness (%)"), DenseGrassConfig.INSTANCE.grassBrightnessPct, 40, 140)
+                    .setDefaultValue(88)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassBrightnessPct = val)
+                    .build());
+
+            colorCat.addEntry(eb.startIntSlider(Text.literal("Root Shadow Depth (%)"), DenseGrassConfig.INSTANCE.rootShadowPct, 20, 100)
+                    .setDefaultValue(58)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.rootShadowPct = val)
+                    .build());
+
+            colorCat.addEntry(eb.startBooleanToggle(Text.literal("Enable Custom Tip Color"), DenseGrassConfig.INSTANCE.customTipColorEnabled)
+                    .setDefaultValue(true)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.customTipColorEnabled = val)
+                    .build());
+
+            colorCat.addEntry(eb.startColorField(Text.literal("Grass Tip Color"), DenseGrassConfig.INSTANCE.customTipColor)
+                    .setDefaultValue(0x8CE052)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.customTipColor = val)
+                    .build());
+
+            colorCat.addEntry(eb.startIntSlider(Text.literal("Tip Color Blend (%)"), DenseGrassConfig.INSTANCE.tipColorBlendPct, 0, 100)
+                    .setDefaultValue(35)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.tipColorBlendPct = val)
+                    .build());
+
+            colorCat.addEntry(eb.startIntSlider(Text.literal("Clump Color Variation (%)"), DenseGrassConfig.INSTANCE.colorVariationPct, 0, 60)
+                    .setDefaultValue(22)
+                    .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.colorVariationPct = val)
+                    .build());
+
