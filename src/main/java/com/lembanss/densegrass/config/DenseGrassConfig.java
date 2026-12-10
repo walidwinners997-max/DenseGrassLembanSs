@@ -12,7 +12,8 @@ public class DenseGrassConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public static DenseGrassConfig INSTANCE = new DenseGrassConfig();
 
-    public enum GrassStyle {
+        public enum GrassStyle {
+        PRISMATIC_3D("Prismatic 3D (Folded Spine)"),
         RIBBON_FUR("Ribbon Fur (Ultra Lush)"),
         SILKY_BLADES("Silky Blades"),
         WILD_MEADOW("Wild Meadow (V-Twin)");
@@ -21,6 +22,7 @@ public class DenseGrassConfig {
         GrassStyle(String displayName) { this.displayName = displayName; }
         @Override public String toString() { return displayName; }
     }
+
 
     public enum WindStyle {
         CLUMP_SWIRL("Clump Swirl (Organic Meadow)"),
