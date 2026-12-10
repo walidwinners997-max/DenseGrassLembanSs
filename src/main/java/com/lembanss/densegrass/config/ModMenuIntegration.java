@@ -165,4 +165,16 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setDefaultValue(22)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.colorVariationPct = val)
                     .build());
-
+colorCat.addEntry(eb.startIntSlider(Text.literal("Sunlit Grass Sheen / Gloss (%)"), DenseGrassConfig.INSTANCE.sheenIntensityPct, 0, 150)
+.setDefaultValue(45)
+.setSaveConsumer(val -> DenseGrassConfig.INSTANCE.sheenIntensityPct = val)
+.build());
+colorCat.addEntry(eb.startBooleanToggle(Text.literal("Snowy Biome Frost Tips"), DenseGrassConfig.INSTANCE.snowyFrostTips)
+.setDefaultValue(true)
+.setSaveConsumer(val -> DenseGrassConfig.INSTANCE.snowyFrostTips = val)
+.build());
+builder.setSavingRunnable(DenseGrassConfig::save);
+return builder.build();
+};
+}
+}
