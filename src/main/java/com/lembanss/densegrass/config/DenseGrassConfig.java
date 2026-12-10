@@ -25,7 +25,7 @@ public class DenseGrassConfig {
     public enum WindStyle {
         CURVED_WAVEFRONT("Curved Wavefront (S-Wave)"),
         DIRECTIONAL_GUSTS("Directional Gusts (Leaning)"),
-        GENTLE_BREEZE("Gentle Breeze (Classic)");
+        GENTLE_BREEZE("Gentle Breeze (Elliptical Carpet)");
 
         private final String displayName;
         WindStyle(String displayName) { this.displayName = displayName; }
@@ -36,11 +36,12 @@ public class DenseGrassConfig {
     public boolean enabled = true;
     public GrassStyle grassStyle = GrassStyle.RIBBON_FUR;
     public int renderChunks = 3;
-    public int grassDensity = 24;
+    public int grassDensity = 28;
     public float grassHeight = 1.35f;
-    public float heightVariation = 0.48f;
-    public float grassThickness = 1.4f;
-    public float spreadAngle = 0.22f;
+    public float heightVariation = 0.55f;
+    public float grassPatchiness = 0.25f;
+    public float grassThickness = 1.35f;
+    public float spreadAngle = 0.28f;
     public boolean growOnDirt = false;
     public boolean hideVanillaGrass = true;
 
@@ -48,16 +49,18 @@ public class DenseGrassConfig {
     public WindStyle windStyle = WindStyle.CURVED_WAVEFRONT;
     public int windChunks = 2;
     public float windSpeed = 1.2f;
-    public float windStrength = 1.0f;
+    public float windStrength = 1.15f;
     public int windDirection = 30;
-    public float waveScale = 1.0f;
+    public float waveScale = 0.9f;
     public boolean entityPhysics = true;
-    public float pushForce = 0.72f;
+    public float pushForce = 0.78f;
+    public float trailRecoverySeconds = 4.0f;
 
     // Colors & Visuals
-    public float grassBrightness = 0.82f;
-    public float rootShadow = 0.65f;
+    public float grassBrightness = 0.85f;
+    public float rootShadow = 0.60f;
     public float goldenTipTint = 0.0f;
+    public boolean snowyFrostTips = true;
 
     public static void load() {
         if (CONFIG_FILE.exists()) {
