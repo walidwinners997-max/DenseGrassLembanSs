@@ -47,7 +47,7 @@ public class DenseGrassConfig {
     public boolean hideVanillaGrass = true;
 
     // Wind & Physics
-    public WindStyle windStyle = WindStyle.CURVED_WAVEFRONT;
+    public WindStyle windStyle = WindStyle.CLUMP_SWIRL;
     public int windChunks = 2;
     public float windSpeed = 1.2f;
     public float windStrength = 1.15f;
@@ -69,7 +69,7 @@ public class DenseGrassConfig {
                 DenseGrassConfig loaded = GSON.fromJson(reader, DenseGrassConfig.class);
                 if (loaded != null) {
                     if (loaded.grassStyle == null) loaded.grassStyle = GrassStyle.RIBBON_FUR;
-                    if (loaded.windStyle == null) loaded.windStyle = WindStyle.CURVED_WAVEFRONT;
+                    if (loaded.windStyle == null) loaded.windStyle = WindStyle.CLUMP_SWIRL;
                     INSTANCE = loaded;
                 }
             } catch (Exception e) {
