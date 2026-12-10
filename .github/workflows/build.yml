@@ -37,7 +37,7 @@ jobs:
           sed -i 's/float tickDelta = context.tickCounter().getTickDelta(true);/float tickDelta = context.tickDelta();/g' $FILE
           sed -i 's/BuiltBuffer built = buffer.endNullable();/tessellator.draw();/' $FILE
           sed -i '/if (built != null) {/,/}/d' $FILE
-          sed -i 's/\.color(\([^)]*\));/.color(\1).next();/g' $FILE
+          sed -i 's/\.color(\(.*\));/.color(\1).next();/g' $FILE
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
