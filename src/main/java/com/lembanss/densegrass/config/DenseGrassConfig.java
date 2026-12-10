@@ -22,7 +22,7 @@ public class DenseGrassConfig {
         @Override public String toString() { return displayName; }
     }
 
-        public enum WindStyle {
+    public enum WindStyle {
         CLUMP_SWIRL("Clump Swirl (Organic Meadow)"),
         CURVED_WAVEFRONT("Curved Wavefront (S-Wave)"),
         DIRECTIONAL_GUSTS("Directional Gusts (Leaning)"),
@@ -33,34 +33,40 @@ public class DenseGrassConfig {
         @Override public String toString() { return displayName; }
     }
 
-    // General & Shape
+    // Tab 1: General & Shape (Slider-Friendly Percent Values)
     public boolean enabled = true;
     public GrassStyle grassStyle = GrassStyle.RIBBON_FUR;
     public int renderChunks = 3;
-    public int grassDensity = 28;
-    public float grassHeight = 1.35f;
-    public float heightVariation = 0.55f;
-    public float grassPatchiness = 0.25f;
-    public float grassThickness = 1.35f;
-    public float spreadAngle = 0.28f;
+    public int grassDensity = 32;
+    public int grassHeightPct = 135;       // 50% to 300%
+    public int heightVariationPct = 55;    // 0% to 100%
+    public int grassPatchinessPct = 25;    // 0% to 100%
+    public int grassThicknessPct = 135;    // 50% to 250%
+    public int spreadAnglePct = 30;        // 0% to 100%
     public boolean growOnDirt = false;
     public boolean hideVanillaGrass = true;
 
-    // Wind & Physics
+    // Tab 2: Wind, Physics & Particles
     public WindStyle windStyle = WindStyle.CLUMP_SWIRL;
     public int windChunks = 2;
-    public float windSpeed = 1.2f;
-    public float windStrength = 1.15f;
-    public int windDirection = 30;
-    public float waveScale = 0.9f;
+    public int windStrengthPct = 115;      // 0% to 250%
+    public int windDirection = 30;         // 0 to 360 deg
+    public int windSpeedPct = 120;         // 10% to 300%
+    public int waveScalePct = 90;          // 25% to 250%
     public boolean entityPhysics = true;
-    public float pushForce = 0.78f;
-    public float trailRecoverySeconds = 4.0f;
+    public int pushForcePct = 80;          // 10% to 200%
+    public int trailRecoveryPct = 40;      // 5% to 150% (0.5s to 15s)
+    public boolean enableParticles = true;
+    public int particleBurstCount = 12;    // 1 to 40 particles per impact
 
-    // Colors & Visuals
-    public float grassBrightness = 0.85f;
-    public float rootShadow = 0.60f;
-    public float goldenTipTint = 0.0f;
+    // Tab 3: Colors & Gloss Sheen
+    public int grassBrightnessPct = 88;    // 40% to 140%
+    public int rootShadowPct = 58;         // 20% to 100%
+    public boolean customTipColorEnabled = true;
+    public int customTipColor = 0x8CE052;  // Hex RGB for grass tips
+    public int tipColorBlendPct = 35;      // 0% to 100%
+    public int colorVariationPct = 22;     // 0% to 60%
+    public int sheenIntensityPct = 45;     // 0% to 150% (Sunlit Gloss)
     public boolean snowyFrostTips = true;
 
     public static void load() {
