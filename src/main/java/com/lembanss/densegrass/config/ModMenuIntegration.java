@@ -79,7 +79,7 @@ public class ModMenuIntegration implements ModMenuApi {
             ConfigCategory windCat = builder.getOrCreateCategory(Text.literal("Wind & Physics"));
 
             windCat.addEntry(eb.startEnumSelector(Text.literal("Wind Motion Style"), DenseGrassConfig.WindStyle.class, DenseGrassConfig.INSTANCE.windStyle)
-                    .setDefaultValue(DenseGrassConfig.WindStyle.CURVED_WAVEFRONT)
+                    .setDefaultValue(DenseGrassConfig.WindStyle.CLUMP_SWIRL)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.windStyle = val)
                     .build());
 
