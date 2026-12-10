@@ -26,7 +26,7 @@ public class ModMenuIntegration implements ModMenuApi {
                     .build());
 
             shapeCat.addEntry(eb.startEnumSelector(Text.literal("Grass Shape Style"), DenseGrassConfig.GrassStyle.class, DenseGrassConfig.INSTANCE.grassStyle)
-                    .setDefaultValue(DenseGrassConfig.GrassStyle.RIBBON_FUR)
+                                        .setDefaultValue(DenseGrassConfig.GrassStyle.PRISMATIC_3D)
                     .setSaveConsumer(val -> DenseGrassConfig.INSTANCE.grassStyle = val)
                     .build());
 
