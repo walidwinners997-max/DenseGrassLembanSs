@@ -290,7 +290,8 @@ public class DenseGrassClient implements ClientModInitializer {
 
                         // Sudden Impact Particle Burst when undisturbed grass gets hit!
                         if (wasResting && worldTime != lastParticleTick && distSq < 256) {
-                            double speedSq = e.getVelocity().horizontalLengthSquared();
+                            double speedSq = e.getVelocity().x * e.getVelocity().x + e.getVelocity().z * e.getVelocity().z;
+
                             if (speedSq > 0.002) {
                                 float impactForce = MathHelper.clamp((float) Math.sqrt(speedSq) * 3.5f * pushPower, 0.4f, 1.8f);
                                 spawnImpactBurst(world, blockCenterX, by, blockCenterZ, px, pz, impactForce);
