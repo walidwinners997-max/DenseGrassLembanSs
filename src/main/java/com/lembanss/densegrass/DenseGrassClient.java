@@ -219,7 +219,8 @@ public class DenseGrassClient implements ClientModInitializer {
 
         GrassStyle style = cfg.grassStyle;
         int blades = Math.max(1, (int) (cfg.grassDensity * patchFactor));
-        if (style == GrassStyle.WILD_MEADOW || style == GrassStyle.RIBBON_FUR) {
+        if (style == GrassStyle.WILD_MEADOW || style == GrassStyle.RIBBON_FUR || style == GrassStyle.PRISMATIC_3D) {
+
             blades = Math.max(1, (int) (blades * 0.70f));
         }
         if (distSq > 2304) {
@@ -228,7 +229,7 @@ public class DenseGrassClient implements ClientModInitializer {
             blades = Math.max(3, blades >> 1);
         }
 
-        float baseWidth = (style == GrassStyle.RIBBON_FUR ? 0.072f : 0.048f) * (cfg.grassThicknessPct * 0.01f);
+                float baseWidth = (style == GrassStyle.RIBBON_FUR || style == GrassStyle.PRISMATIC_3D ? 0.072f : 0.048f) * (cfg.grassThicknessPct * 0.01f);
         float heightScale = (cfg.grassHeightPct * 0.01f) * (0.75f + 0.25f * patchFactor);
         float heightVar = MathHelper.clamp(cfg.heightVariationPct * 0.01f, 0.0f, 1.0f);
         float spread = MathHelper.clamp(cfg.spreadAnglePct * 0.01f, 0.0f, 1.0f);
