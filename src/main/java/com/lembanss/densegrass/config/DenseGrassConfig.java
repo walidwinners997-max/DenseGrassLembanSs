@@ -22,7 +22,8 @@ public class DenseGrassConfig {
         @Override public String toString() { return displayName; }
     }
 
-    public enum WindStyle {
+        public enum WindStyle {
+        CLUMP_SWIRL("Clump Swirl (Organic Meadow)"),
         CURVED_WAVEFRONT("Curved Wavefront (S-Wave)"),
         DIRECTIONAL_GUSTS("Directional Gusts (Leaning)"),
         GENTLE_BREEZE("Gentle Breeze (Elliptical Carpet)");
