@@ -12,11 +12,9 @@ base {
 
 repositories {
     mavenCentral()
-    maven { url "https://maven.shedaniel.me" }
-    maven { url "https://maven.terraformersmc.com" }
+    maven { url = uri('https://shedaniel.me') }
+    maven { url = uri('https://terraformersmc.com') }
 }
-
-
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
