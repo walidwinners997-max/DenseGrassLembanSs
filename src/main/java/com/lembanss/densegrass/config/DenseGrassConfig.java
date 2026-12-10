@@ -76,7 +76,7 @@ public class DenseGrassConfig {
             try (FileReader reader = new FileReader(CONFIG_FILE)) {
                 DenseGrassConfig loaded = GSON.fromJson(reader, DenseGrassConfig.class);
                 if (loaded != null) {
-                    if (loaded.grassStyle == null) loaded.grassStyle = GrassStyle.RIBBON_FUR;
+                    if (loaded.grassStyle == null) loaded.grassStyle = GrassStyle.PRISMATIC_3D;
                     if (loaded.windStyle == null) loaded.windStyle = WindStyle.CLUMP_SWIRL;
                     INSTANCE = loaded;
                 }
