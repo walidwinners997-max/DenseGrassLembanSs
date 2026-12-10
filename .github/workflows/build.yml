@@ -33,10 +33,10 @@ jobs:
           MIXIN="src/main/java/com/lembanss/densegrass/mixin/HideVanillaGrassMixin.java"
           sed -i 's/Blocks.SHORT_GRASS/Blocks.GRASS/g' $FILE
           sed -i 's/Blocks.SHORT_GRASS/Blocks.GRASS/g' $MIXIN
-          sed -i 's/BufferBuilder buffer = tessellator.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);/BufferBuilder buffer = tessellator.getBuffer(); buffer.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);/g' $FILE
+          sed -i 's/BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);/Tessellator tessellator = Tessellator.getInstance(); BufferBuilder buffer = tessellator.getBuffer(); buffer.begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);/g' $FILE
           sed -i 's/float tickDelta = context.tickCounter().getTickDelta(true);/float tickDelta = context.tickDelta();/g' $FILE
           sed -i 's/BuiltBuffer built = buffer.endNullable();/tessellator.draw();/' $FILE
-          sed -i '/if (built != null) {/,/}/d' $FILE
+          sed -i '/if (built != null) BufferRenderer.drawWithGlobalProgram(built);/d' $FILE
           sed -i 's/\.color(\(.*\));/.color(\1).next();/g' $FILE
 
       - name: Set up JDK 21
